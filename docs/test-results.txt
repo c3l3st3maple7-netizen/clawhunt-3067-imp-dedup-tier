@@ -1,0 +1,72 @@
+ticket S2-IMP-014 (PoC 3067) - gate on real PostgreSQL 16.4 (TCP + SCRAM)
+gate: scripts/pg_start.sh -> ruff -> pytest -vv -> mypy -> scripts/pg_stop.sh
+
+postgres: PostgreSQL 16.4 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+All checks passed!
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: /workspace/bounty-work/poc-3067
+configfile: pyproject.toml
+testpaths: tests
+plugins: asyncio-1.5.0, cov-7.1.0, hypothesis-6.170.28, anyio-4.16.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 53 items
+
+tests/test_api.py::test_healthz PASSED                                   [  1%]
+tests/test_api.py::test_api_matches_the_seeded_crm_company_and_persists_the_conflict PASSED [  3%]
+tests/test_api.py::test_api_persists_tier3_issues_with_group_id PASSED   [  5%]
+tests/test_api.py::test_api_reposting_a_batch_replaces_its_issues PASSED [  7%]
+tests/test_api.py::test_api_unknown_batch_is_404 PASSED                  [  9%]
+tests/test_api.py::test_api_cannot_touch_another_orgs_batch PASSED       [ 11%]
+tests/test_api.py::test_api_unknown_batch_issues_is_404 PASSED           [ 13%]
+tests/test_api.py::test_api_rejects_blank_names PASSED                   [ 15%]
+tests/test_api.py::test_api_rejects_more_rows_than_the_cap PASSED        [ 16%]
+tests/test_api.py::test_api_accepts_an_empty_batch PASSED                [ 18%]
+tests/test_api.py::test_crm_port_is_org_scoped PASSED                    [ 20%]
+tests/test_api.py::test_crm_port_rejects_a_non_uuid_org PASSED           [ 22%]
+tests/test_api.py::test_schema_follows_the_project_convention PASSED     [ 24%]
+tests/test_api.py::test_api_trims_optional_fields_before_validation PASSED [ 26%]
+tests/test_api.py::test_api_rejects_an_overlong_uscc PASSED              [ 28%]
+tests/test_api.py::test_api_rejects_duplicate_row_numbers PASSED         [ 30%]
+tests/test_api.py::test_api_issue_listing_is_paginated PASSED            [ 32%]
+tests/test_dedup.py::test_ac1_same_uscc_different_names_share_a_group_and_raise_uscc_name_conflict PASSED [ 33%]
+tests/test_dedup.py::test_ac1_conflict_is_not_raised_when_the_names_normalize_to_the_same_key PASSED [ 35%]
+tests/test_dedup.py::test_ac2_tier3_suspects_are_never_linked_as_update PASSED [ 37%]
+tests/test_dedup.py::test_ac2_tier3_still_manual_when_auto_tier2_is_enabled PASSED [ 39%]
+tests/test_dedup.py::test_ac2_tier3_member_is_not_pulled_into_an_update_by_transitive_grouping PASSED [ 41%]
+tests/test_dedup.py::test_tier3_with_a_shared_unit_code_only PASSED      [ 43%]
+tests/test_dedup.py::test_ac3_master_prefers_a_valid_uscc_over_a_richer_row PASSED [ 45%]
+tests/test_dedup.py::test_ac3_master_prefers_the_row_with_more_non_empty_fields PASSED [ 47%]
+tests/test_dedup.py::test_ac3_master_falls_back_to_the_earlier_joined_on PASSED [ 49%]
+tests/test_dedup.py::test_ac3_master_prefers_the_crm_record_on_a_full_tie PASSED [ 50%]
+tests/test_dedup.py::test_ac4_ten_thousand_companies_complete_within_thirty_seconds PASSED [ 52%]
+tests/test_dedup.py::test_uscc_check_digit_validation PASSED             [ 54%]
+tests/test_dedup.py::test_match_key_removes_suffix_brackets_and_case PASSED [ 56%]
+tests/test_dedup.py::test_match_key_normalizes_group_suffix_consistently PASSED [ 58%]
+tests/test_dedup.py::test_phone_and_unit_code_normalization PASSED       [ 60%]
+tests/test_dedup.py::test_tier3_matches_formatted_phone_numbers PASSED   [ 62%]
+tests/test_dedup.py::test_similarity_threshold_boundary PASSED           [ 64%]
+tests/test_dedup.py::test_similarity_does_not_treat_two_empty_names_as_identical PASSED [ 66%]
+tests/test_dedup.py::test_similarity_matches_rapidfuzz_when_it_is_installed PASSED [ 67%]
+tests/test_dedup.py::test_tier2_honours_the_auto_link_switch PASSED      [ 69%]
+tests/test_dedup.py::test_tier2_switch_reads_the_documented_env_values[1] PASSED [ 71%]
+tests/test_dedup.py::test_tier2_switch_reads_the_documented_env_values[true] PASSED [ 73%]
+tests/test_dedup.py::test_tier2_switch_reads_the_documented_env_values[TRUE] PASSED [ 75%]
+tests/test_dedup.py::test_tier2_switch_reads_the_documented_env_values[yes] PASSED [ 77%]
+tests/test_dedup.py::test_tier2_switch_reads_the_documented_env_values[on] PASSED [ 79%]
+tests/test_dedup.py::test_tier2_switch_defaults_to_off PASSED            [ 81%]
+tests/test_dedup.py::test_same_key_but_both_valid_uscc_different_is_not_tier2 PASSED [ 83%]
+tests/test_dedup.py::test_two_valid_codes_with_different_names_and_no_contact_are_left_alone PASSED [ 84%]
+tests/test_dedup.py::test_crm_internal_duplicates_never_produce_an_update PASSED [ 86%]
+tests/test_dedup.py::test_existing_company_is_matched_through_the_crm_port_and_gets_no_issue PASSED [ 88%]
+tests/test_dedup.py::test_distinct_companies_produce_no_group PASSED     [ 90%]
+tests/test_dedup.py::test_blank_names_are_never_grouped PASSED           [ 92%]
+tests/test_dedup.py::test_duplicate_member_references_are_rejected PASSED [ 94%]
+tests/test_dedup.py::test_one_row_and_no_rows_are_safe PASSED            [ 96%]
+tests/test_dedup.py::test_oversized_contact_bucket_is_bounded PASSED     [ 98%]
+tests/test_dedup.py::test_fictional_dataset_covers_every_tier PASSED     [100%]
+
+============================== 53 passed in 7.98s ==============================
+Success: no issues found in 9 source files

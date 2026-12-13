@@ -1,0 +1,2 @@
+S2-IMP-014 dedup performance
+rows=10000 groups=1000 pairs_compared=1000 elapsed=0.46s threshold=30.00s verdict=PASS

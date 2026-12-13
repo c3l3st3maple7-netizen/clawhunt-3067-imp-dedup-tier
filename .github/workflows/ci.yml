@@ -1,0 +1,56 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  gate:
+    name: py${{ matrix.python-version }} / postgres 16.4
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    services:
+      postgres:
+        image: postgres:16.4
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: poc_local_pw
+          POSTGRES_DB: qa_3067_gate_d
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d qa_3067_gate_d"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:poc_local_pw@127.0.0.1:5432/qa_3067_gate_d
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Confirm the database version
+        env:
+          PGPASSWORD: poc_local_pw
+        run: |
+          psql -h 127.0.0.1 -U postgres -d qa_3067_gate_d -tAc "select version()" | tee pg-version.txt
+          grep -q "PostgreSQL 16.4" pg-version.txt
+      - name: Lint (ruff)
+        run: ruff check --force-exclude .
+      - name: Types (mypy)
+        run: mypy app tests
+      - name: Tests (pytest on real PostgreSQL 16.4)
+        run: pytest -vv --tb=short
+      - name: Performance record (10k companies, 30 s budget)
+        run: |
+          python scripts/perf_dedup.py | tee perf.txt
+          grep -q "verdict=PASS" perf.txt
